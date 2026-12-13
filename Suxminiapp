@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SADULLAEV UMID — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070d09;
+      --bg-panel: rgba(14, 28, 19, 0.85);
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --green-neon: #2eff7b;
+      --green-glow: rgba(46, 255, 123, 0.35);
+      --green-dark: #159947;
+      --gold-neon: #ffd43b;
+      --gold-glow: rgba(255, 212, 59, 0.42);
+      --text-main: #f3fff7;
+      --text-muted: #98b8a4;
+      --border-green: rgba(46, 255, 123, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f2618 0%, var(--bg-dark) 72%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 88px;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-green);
+      box-shadow: 0 0 20px rgba(46, 255, 123, 0.12);
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--green-neon);
+      text-shadow: 0 0 12px var(--green-glow);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .audio-btn {
+      background: rgba(46, 255, 123, 0.12);
+      border: 1px solid var(--green-neon);
+      color: var(--green-neon);
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, rgba(20, 48, 30, 0.88), rgba(9, 18, 13, 0.95));
+      border: 1px solid var(--green-neon);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 0 28px var(--green-glow);
+      margin-bottom: 16px;
+    }
+
+    #avatar-canvas-box {
+      width: 100%;
+      height: 210px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle, rgba(46, 255, 123, 0.16), rgba(5, 12, 8, 0.95));
+      border: 1px solid var(--border-green);
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-neon);
+      background: rgba(46, 255, 123, 0.12);
+      border: 1px solid var(--border-green);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .hero-heading {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .hero-heading span {
+      color: var(--green-neon);
+      text-shadow: 0 0 12px var(--green-glow);
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .play-cta-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 1.5px solid var(--gold-neon);
+      background: linear-gradient(90deg, rgba(255, 212, 59, 0.22), rgba(255, 180, 0, 0.34));
+      color: var(--gold-neon);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 14px var(--gold-glow);
+      box-shadow: 0 0 24px var(--gold-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .play-cta-btn:active {
+      transform: scale(0.98);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-green);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .mini-box strong {
+      display: block;
+      color: var(--green-neon);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .mini-box span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--green-neon);
+      margin-bottom: 12px;
+      text-shadow: 0 0 10px var(--green-glow);
+    }
+
+    .games-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .game-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-green);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .game-card h3 {
+      font-size: 16px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .game-card p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .launch-btn {
+      background: rgba(46, 255, 123, 0.16);
+      border: 1px solid var(--green-neon);
+      color: var(--green-neon);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .arena-card {
+      background: rgba(11, 23, 16, 0.94);
+      border: 1px solid var(--green-neon);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 0 22px rgba(46, 255, 123, 0.16);
+    }
+
+    .arena-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .arena-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green-neon);
+    }
+
+    .close-arena-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    canvas.game-canvas {
+      width: 100%;
+      border-radius: 14px;
+      background: #06100a;
+      border: 1px solid var(--border-green);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--green-neon);
+      background: rgba(46, 255, 123, 0.14);
+      color: var(--green-neon);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      border: 2px solid var(--green-neon);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .cell.light {
+      background: #1b3826;
+    }
+
+    .cell.dark {
+      background: #0b1810;
+    }
+
+    .cell.selected {
+      outline: 2px solid var(--gold-neon);
+      background: rgba(255, 212, 59, 0.25);
+    }
+
+    .about-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-green);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 0 22px rgba(46, 255, 123, 0.12);
+    }
+
+    .about-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--green-neon);
+      margin-bottom: 6px;
+    }
+
+    .about-role {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold-neon);
+      margin-bottom: 12px;
+    }
+
+    .about-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(46, 255, 123, 0.12);
+      border: 1px solid var(--border-green);
+      color: var(--text-main);
+    }
+
+    .tab-page {
+      display: none;
+    }
+
+    .tab-page.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(7, 15, 10, 0.96);
+      border-top: 1px solid var(--border-green);
+      backdrop-filter: blur(12px);
+      z-index: 50;
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px 12px;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 6px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--green-neon);
+      background: rgba(46, 255, 123, 0.14);
+      box-shadow: 0 0 14px rgba(46, 255, 123, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div>
+        <div class="brand-title">YASIL NEON HUB</div>
+        <div class="brand-sub">SADULLAEV UMID • MINI APP</div>
+      </div>
+      <button class="audio-btn" id="soundToggleBtn" onclick="toggleSound()">Musiqa: ÖÇIQ</button>
+    </div>
+
+    <!-- BOS SAHIFA -->
+    <section id="tab-home" class="tab-page active">
+      <div class="hero-card">
+        <div id="avatar-canvas-box"></div>
+        <div class="hero-badge">YASIL NEON USLUB</div>
+        <h1 class="hero-heading">Xuş kelibsiz, <span>UMID</span>!</h1>
+        <p class="hero-desc">
+          Yasil neon muhitida yaratilgan şaxsiy interaktiv makon. 3D kubni aylantiring, öyinlarni sinab köring va loyihalar bilan tanıșing.
+        </p>
+        <button class="play-cta-btn" onclick="openGamesTab()">ÖYIN ÖYNA</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="mini-box">
+          <strong>4 TA ÖYIN</strong>
+          <span>Şaxmat, Boş futbol, Hill Climb Racing, Şaşka</span>
+        </div>
+        <div class="mini-box">
+          <strong>SMART YONDASU</strong>
+          <span>Biznes mantıği va mobil interfeys dizayni</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÖYINLAR -->
+    <section id="tab-games" class="tab-page">
+      <div class="section-title">ÖYINLAR MARKAZI</div>
+
+      <div class="games-list">
+        <div class="game-card">
+          <div>
+            <h3>Şaxmat</h3>
+            <p>8x8 taxtada donalarni surib örnating</p>
+          </div>
+          <button class="launch-btn" onclick="startGame('chess')">Böşlaş</button>
+        </div>
+
+        <div class="game-card">
+          <div>
+            <h3>Boş futbol</h3>
+            <p>Böş bilan darvozaga gol urib ball töplang</p>
+          </div>
+          <button class="launch-btn" onclick="startGame('headball')">Böşlaş</button>
+        </div>
+
+        <div class="game-card">
+          <div>
+            <h3>Hill Climb Racing</h3>
+            <p>Tepaliklarda gaz va tormoz bilan masofa bosing</p>
+          </div>
+          <button class="launch-btn" onclick="startGame('hill')">Böşlaş</button>
+        </div>
+
+        <div class="game-card">
+          <div>
+            <h3>Şaşka</h3>
+            <p>Diagonal kataklarda şaşkalarni harakatlantiring</p>
+          </div>
+          <button class="launch-btn" onclick="startGame('checkers')">Böşlaş</button>
+        </div>
+      </div>
+
+      <div id="game-arena" class="arena-card" style="display: none;">
+        <div class="arena-header">
+          <div class="arena-title" id="arenaTitle">Öyin</div>
+          <button class="close-arena-btn" onclick="closeGame()">Yopiş</button>
+        </div>
+        <div id="arenaBody"></div>
+      </div>
+    </section>
+
+    <!-- MEN HAQIMDA -->
+    <section id="tab-about" class="tab-page">
+      <div class="section-title">MEN HAQIMDA</div>
+      <div class="about-card">
+        <div class="about-name">SADULLAEV UMID.</div>
+        <div class="about-role">Talaba smart business manager mobile app designer</div>
+        <p class="about-text">
+          Zamonaviy raqamli mahsulotlar, foydalanuvçiga qulay mobil ilovalar va aqlli biznes yecimlarini yaratishga qiziqaman. Xalqaro biznes, tahliliy fikrlash va amaliy loyihalar orqali öz tajribamni kengaytirib boraman.
+        </p>
+        <div class="tag-list">
+          <span class="tag">Smart Business</span>
+          <span class="tag">Mobile App Design</span>
+          <span class="tag">No-Code / Web</span>
+          <span class="tag">Özbek • English • 한국어</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">Boş sahifa</button>
+      <button class="nav-btn" id="nav-games" onclick="switchTab('games')">Öyinlar</button>
+      <button class="nav-btn" id="nav-about" onclick="switchTab('about')">Men haqimda</button>
+    </div>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    let soundOn = false;
+    let audioCtx = null;
+    let gameLoopId = null;
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundToggleBtn').textContent = soundOn ? 'Musiqa: YONIQ' : 'Musiqa: ÖÇIQ';
+      if (soundOn) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        playTone(440, 0.14);
+      }
+    }
+
+    function playTone(freq, duration) {
+      if (!soundOn || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function switchTab(tab) {
+      playTone(520, 0.08);
+      document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+    }
+
+    function openGamesTab() {
+      playTone(660, 0.12);
+      switchTab('games');
+    }
+
+    // 3D avatar (yasil neon kub)
+    (function init3DAvatar() {
+      const box = document.getElementById('avatar-canvas-box');
+      if (!window.THREE || !box) return;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 100);
+      camera.position.z = 3.2;
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(box.clientWidth, box.clientHeight);
+      box.appendChild(renderer.domElement);
+
+      const geo = new THREE.BoxGeometry(1.25, 1.25, 1.25);
+      const mat = new THREE.MeshBasicMaterial({ color: 0x2eff7b, wireframe: true });
+      const cube = new THREE.Mesh(geo, mat);
+      scene.add(cube);
+
+      let isDragging = false;
+      let prevX = 0, prevY = 0;
+
+      box.addEventListener('pointerdown', e => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      box.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        cube.rotation.y += (e.clientX - prevX) * 0.015;
+        cube.rotation.x += (e.clientY - prevY) * 0.015;
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!isDragging) {
+          cube.rotation.y += 0.01;
+          cube.rotation.x += 0.005;
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    function closeGame() {
+      if (gameLoopId) {
+        cancelAnimationFrame(gameLoopId);
+        gameLoopId = null;
+      }
+      document.getElementById('game-arena').style.display = 'none';
+      document.getElementById('arenaBody').innerHTML = '';
+    }
+
+    function startGame(type) {
+      closeGame();
+      playTone(587, 0.1);
+      const arena = document.getElementById('game-arena');
+      const title = document.getElementById('arenaTitle');
+      const body = document.getElementById('arenaBody');
+      arena.style.display = 'block';
+
+      if (type === 'chess') {
+        title.textContent = 'Şaxmat';
+        renderBoardGame(body, true);
+      } else if (type === 'checkers') {
+        title.textContent = 'Şaşka';
+        renderBoardGame(body, false);
+      } else if (type === 'headball') {
+        title.textContent = 'Boş futbol';
+        renderHeadBall(body);
+      } else if (type === 'hill') {
+        title.textContent = 'Hill Climb Racing';
+        renderHillClimb(body);
+      }
+    }
+
+    function renderBoardGame(container, isChess) {
+      const startPieces = isChess
+        ? [
+            ['♜','♞','♝','♛','♚','♝','♞','♜'],
+            ['♟','♟','♟','♟','♟','♟','♟','♟'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['♙','♙','♙','♙','♙','♙','♙','♙'],
+            ['♖','♘','♗','♕','♔','♗','♘','♖']
+          ]
+        : [
+            ['','●','','●','','●','','●'],
+            ['●','','●','','●','','●',''],
+            ['','●','','●','','●','','●'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['○','','○','','○','','○',''],
+            ['','○','','○','','○','','○'],
+            ['○','','○','','○','','○','']
+          ];
+
+      let board = startPieces.map(r => [...r]);
+      let selected = null;
+      let statusText = isChess ? 'Dona tanlang va katakka bösing' : 'Şaşka tanlang va böş katakka suring';
+
+      container.innerHTML = `<p id="boardStatus" style="font-size:13px;color:#98b8a4;margin-bottom:10px;">${statusText}</p><div id="boardGrid" class="board-grid"></div><button class="ctrl-btn" onclick="startGame('${isChess ? 'chess' : 'checkers'}')">Qayta böşlaş</button>`;
+
+      function draw() {
+        const grid = document.getElementById('boardGrid');
+        document.getElementById('boardStatus').textContent = statusText;
+        grid.innerHTML = '';
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const cell = document.createElement('div');
+            const isLight = (r + c) % 2 === 0;
+            cell.className = `cell ${isLight ? 'light' : 'dark'}`;
+            if (selected && selected.r === r && selected.c === c) {
+              cell.classList.add('selected');
+            }
+            cell.textContent = board[r][c];
+            cell.onclick = () => {
+              if (!selected) {
+                if (board[r][c]) {
+                  selected = { r, c };
+                  playTone(460, 0.06);
+                  draw();
+                }
+              } else {
+                if (selected.r !== r || selected.c !== c) {
+                  board[r][c] = board[selected.r][selected.c];
+                  board[selected.r][selected.c] = '';
+                  playTone(620, 0.08);
+                }
+                selected = null;
+                draw();
+              }
+            };
+            grid.appendChild(cell);
+          }
+        }
+      }
+      draw();
+    }
+
+    function renderHeadBall(container) {
+      container.innerHTML = `
+        <div style="font-size:13px;color:#ffd43b;margin-bottom:8px;">Gollar: <span id="hbScore">0</span></div>
+        <canvas id="hbCanvas" class="game-canvas" width="360" height="220"></canvas>
+        <div class="controls-row">
+          <button class="ctrl-btn" id="hbLeft">Çap</button>
+          <button class="ctrl-btn" id="hbJump">Sakras</button>
+          <button class="ctrl-btn" id="hbRight">Öng</button>
+        </div>
+      `;
+
+      const canvas = document.getElementById('hbCanvas');
+      const ctx = canvas.getContext('2d');
+      let score = 0;
+      let px = 70, py = 180, vy = 0, dir = 0;
+      let bx = 250, by = 120, bvx = -2.4, bvy = -1.5;
+
+      document.getElementById('hbLeft').onpointerdown = () => dir = -3.5;
+      document.getElementById('hbLeft').onpointerup = () => dir = 0;
+      document.getElementById('hbRight').onpointerdown = () => dir = 3.5;
+      document.getElementById('hbRight').onpointerup = () => dir = 0;
+      document.getElementById('hbJump').onclick = () => {
+        if (py >= 178) {
+          vy = -7.5;
+          playTone(540, 0.08);
+        }
+      };
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        px = Math.max(20, Math.min(canvas.width - 20, px + dir));
+        vy += 0.35;
+        py += vy;
+        if (py > 180) { py = 180; vy = 0; }
+
+        bx += bvx;
+        by += bvy;
+        bvy += 0.16;
+        if (bx < 12 || bx > canvas.width - 12) bvx *= -1;
+        if (by > 195) { by = 195; bvy = -Math.abs(bvy) * 0.85; }
+        if (by < 14) { by = 14; bvy *= -1; }
+
+        const dx = bx - px;
+        const dy = by - py;
+        if (Math.hypot(dx, dy) < 28) {
+          bvx = (dx >= 0 ? 1 : -1) * 3.2;
+          bvy = -5.2;
+          score += 1;
+          document.getElementById('hbScore').textContent = score;
+          playTone(740, 0.09);
+        }
+
+        // Darvoza
+        ctx.strokeStyle = '#ffd43b';
+        ctx.strokeRect(canvas.width - 36, 125, 32, 75);
+
+        // Öyinçi
+        ctx.fillStyle = '#2eff7b';
+        ctx.beginPath();
+        ctx.arc(px, py, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Töр
+        ctx.fillStyle = '#ffd43b';
+        ctx.beginPath();
+        ctx.arc(bx, by, 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        gameLoopId = requestAnimationFrame(step);
+      }
+      step();
+    }
+
+    function renderHillClimb(container) {
+      container.innerHTML = `
+        <div style="font-size:13px;color:#2eff7b;margin-bottom:8px;">Masofa: <span id="hcDist">0</span> m</div>
+        <canvas id="hcCanvas" class="game-canvas" width="360" height="220"></canvas>
+        <div class="controls-row">
+          <button class="ctrl-btn" id="hcBrake">Tormoz</button>
+          <button class="ctrl-btn" id="hcGas">Gaz</button>
+        </div>
+      `;
+
+      const canvas = document.getElementById('hcCanvas');
+      const ctx = canvas.getContext('2d');
+      let speed = 1.5;
+      let offset = 0;
+      let dist = 0;
+      let pressingGas = false;
+      let pressingBrake = false;
+
+      document.getElementById('hcGas').onpointerdown = () => pressingGas = true;
+      document.getElementById('hcGas').onpointerup = () => pressingGas = false;
+      document.getElementById('hcBrake').onpointerdown = () => pressingBrake = true;
+      document.getElementById('hcBrake').onpointerup = () => pressingBrake = false;
+
+      function getTerrainY(x) {
+        return 155 + Math.sin((x + offset) * 0.025) * 24 + Math.cos((x + offset) * 0.012) * 14;
+      }
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (pressingGas) speed = Math.min(6.5, speed + 0.12);
+        else if (pressingBrake) speed = Math.max(0.4, speed - 0.16);
+        else speed = Math.max(1.4, speed * 0.99);
+
+        offset += speed;
+        dist += Math.floor(speed * 0.4);
+        document.getElementById('hcDist').textContent = dist;
+
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height);
+        for (let x = 0; x <= canvas.width; x += 6) {
+          ctx.lineTo(x, getTerrainY(x));
+        }
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(46, 255, 123, 0.22)';
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let x = 0; x <= canvas.width; x += 6) {
+          const y = getTerrainY(x);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#2eff7b';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        const carX = 85;
+        const carY = getTerrainY(carX) - 14;
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(carX - 18, carY - 8, 36, 12);
+
+        gameLoopId = requestAnimationFrame(step);
+      }
+      step();
+    }
+  </script>
+</body>
+</html>
