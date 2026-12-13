@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sadullaev Umid — Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b0b0f;
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --gold: #e4c17a;
+      --gold-dark: #b9934c;
+      --neon-pink: #ff2e93;
+      --neon-green: #2ee59d;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f1a14 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px 16px 96px;
+      overflow-x: hidden;
+    }
+
+    .greeting {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .main-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 16px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 3D Avatar Box */
+    .avatar-card {
+      position: relative;
+      height: 330px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(228,193,122,0.14) 0%, rgba(18,18,24,0.9) 100%);
+      border: 1px solid rgba(228, 193, 122, 0.25);
+      overflow: hidden;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .rotate-hint {
+      position: absolute;
+      top: 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      background: rgba(0,0,0,0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #avatarCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    /* Primary Button */
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-dark));
+      color: #111;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(228, 193, 122, 0.25);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* Featured Game Banner */
+    .featured-banner {
+      border-radius: 20px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(255,46,147,0.22), rgba(20,20,28,0.95));
+      border: 1.5px solid var(--neon-pink);
+      box-shadow: 0 0 18px rgba(255, 46, 147, 0.25);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .featured-banner h3 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .featured-banner p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .play-pill {
+      background: var(--neon-pink);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Music Toggle */
+    .music-bar {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    /* Games List */
+    .game-card {
+      border-radius: 20px;
+      padding: 14px;
+      background: var(--card-bg);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .game-card.pink { border: 1.5px solid #ff2e93; box-shadow: 0 0 14px rgba(255,46,147,0.2); }
+    .game-card.green { border: 1.5px solid #2ee59d; box-shadow: 0 0 14px rgba(46,229,157,0.2); }
+    .game-card.purple { border: 1.5px solid #9b5cff; box-shadow: 0 0 14px rgba(155,92,255,0.2); }
+    .game-card.gold { border: 1.5px solid #f5b942; box-shadow: 0 0 14px rgba(245,185,66,0.2); }
+
+    .game-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .game-info h4 { font-size: 17px; margin-bottom: 3px; }
+    .game-info p { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+    .game-record { font-size: 12px; color: var(--gold); font-weight: 600; }
+
+    /* About Page */
+    .profile-photo {
+      width: 100%;
+      height: 290px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #27272a, #18181b);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .about-card {
+      border-radius: 24px;
+      padding: 20px;
+      background: var(--card-bg);
+      border: 1px solid rgba(255,255,255,0.1);
+      text-align: center;
+    }
+
+    .about-card h2 { font-size: 22px; margin-bottom: 6px; }
+    .about-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      font-size: 13px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      height: 66px;
+      border-radius: 33px;
+      background: rgba(28, 28, 34, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn.active {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav-icon { font-size: 18px; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. BOSH SAHIFA -->
+  <section id="home" class="page active">
+    <div class="greeting" id="userGreeting">Salom, Foydalanuvchi 👋</div>
+    <h1 class="main-title">Sadullaev World</h1>
+
+    <div class="avatar-card">
+      <div class="rotate-hint">↔ Aylantirish uchun suring</div>
+      <canvas id="avatarCanvas"></canvas>
+    </div>
+
+    <button class="btn-primary" onclick="switchTab('games')">▶ O'ynashni boshlash</button>
+
+    <div class="featured-banner" onclick="switchTab('games')">
+      <div>
+        <h3>Umid <span style="color:#2ee59d">Runner</span></h3>
+        <p>YANGI o'yin · rekordni yangilang 🚀</p>
+      </div>
+      <button class="play-pill">▶ O'YNA</button>
+    </div>
+
+    <div class="music-bar" id="musicToggle" onclick="toggleMusic()">🔇 Musiqa o'chirilgan (yoqish uchun bosing)</div>
+  </section>
+
+  <!-- 2. O'YINLAR -->
+  <section id="games" class="page">
+    <h1 class="main-title">O'yinlar</h1>
+
+    <div class="game-card pink" onclick="alert('2-bosqichda bu o\'yinni to\'liq ishlaydigan qilib qo\'shamiz!')">
+      <div class="game-icon">🏎️</div>
+      <div class="game-info">
+        <h4>City Drive</h4>
+        <p>3D shahar · mashina haydash · missiyalar</p>
+        <div class="game-record">💵 Eng ko'p pul: $0</div>
+      </div>
+    </div>
+
+    <div class="game-card green" onclick="alert('2-bosqichda bu o\'yinni to\'liq ishlaydigan qilib qo\'shamiz!')">
+      <div class="game-icon">⚽</div>
+      <div class="game-info">
+        <h4>Bosh Futbol</h4>
+        <p>Robotga qarshi 60 soniyalik o'yin</p>
+        <div class="game-record">🏆 G'alabalar: 0</div>
+      </div>
+    </div>
+
+    <div class="game-card purple" onclick="alert('2-bosqichda bu o\'yinni to\'liq ishlaydigan qilib qo\'shamiz!')">
+      <div class="game-icon">🏃‍♂️</div>
+      <div class="game-info">
+        <h4>Icheon Runner</h4>
+        <p>Tungi shahar bo'ylab yuguring, tanga yig'ing</p>
+        <div class="game-record">🏆 Rekord: <span id="runnerRecord">0</span></div>
+      </div>
+    </div>
+
+    <div class="game-card gold" onclick="alert('2-bosqichda bu o\'yinni to\'liq ishlaydigan qilib qo\'shamiz!')">
+      <div class="game-icon">🚀</div>
+      <div class="game-info">
+        <h4>Jetpack Parvoz</h4>
+        <p>Minoralar orasidan uchib o'ting</p>
+        <div class="game-record">🏆 Rekord: 0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MEN HAQIMDA -->
+  <section id="about" class="page">
+    <h1 class="main-title">Men haqimda</h1>
+
+    <div class="profile-photo">
+      <!-- Keyin bu yerga o'z rasmingizni <img> qilib qo'yamiz -->
+      📸 Shaxsiy rasm joyi (2-bosqichda qo'shamiz)
+    </div>
+
+    <div class="about-card">
+      <h2>Sadullaev Umid</h2>
+      <p>Koreyada o'qiyman va yashayman 🇰🇷</p>
+      <div class="badges">
+        <span class="badge">🎓 Talaba</span>
+        <span class="badge">📍 Koreya</span>
+        <span class="badge">🇺🇿 O'zbekiston</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASTKI NAVIGATSIYA -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Bosh sahifa</span>
+    </button>
+    <button class="nav-btn" data-tab="games" onclick="switchTab('games')">
+      <span class="nav-icon">🎮</span>
+      <span>O'yinlar</span>
+    </button>
+    <button class="nav-btn" data-tab="about" onclick="switchTab('about')">
+      <span class="nav-icon">👤</span>
+      <span>Men haqimda</span>
+    </button>
+  </nav>
+
+  <script>
+    // Telegram WebApp SDK
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const user = tg.initDataUnsafe?.user;
+      if (user) {
+        const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ");
+        document.getElementById("userGreeting").textContent = `Salom, ${fullName} 👋`;
+      }
+    }
+
+    // Tab switching
+    function switchTab(tabId) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add("active");
+    }
+
+    // Simple synth background audio toggle
+    let audioCtx = null, isPlaying = false, intervalId = null;
+    function toggleMusic() {
+      const label = document.getElementById("musicToggle");
+      if (!isPlaying) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        let step = 0;
+        intervalId = setInterval(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.45);
+          step++;
+        }, 500);
+        isPlaying = true;
+        label.textContent = "🔊 Musiqa yoqilgan";
+      } else {
+        clearInterval(intervalId);
+        if (audioCtx) audioCtx.close();
+        isPlaying = false;
+        label.textContent = "🔇 Musiqa o'chirilgan (yoqish uchun bosing)";
+      }
+    }
+
+    // Interactive 3D Avatar Placeholder (Three.js)
+    const canvas = document.getElementById("avatarCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.1, 4.2);
+
+    const light1 = new THREE.DirectionalLight(0xffffff, 1.2);
+    light1.position.set(2, 4, 3);
+    scene.add(light1, new THREE.AmbientLight(0xffffff, 0.7));
+
+    // Stylized 3D character group (keyin o'rniga real .glb avatar qo'yiladi)
+    const avatar = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x18181b });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), skinMat);
+    head.position.y = 1.75;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), hairMat);
+    cap.position.y = 1.78;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.85, 20), shirtMat);
+    torso.position.y = 1.02;
+    const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.85, 16), pantsMat);
+    leftLeg.position.set(-0.14, 0.22, 0);
+    const rightLeg = leftLeg.clone();
+    rightLeg.position.x = 0.14;
+
+    avatar.add(head, cap, torso, leftLeg, rightLeg);
+    scene.add(avatar);
+
+    function resizeRenderer() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    resizeRenderer();
+    window.addEventListener("resize", resizeRenderer);
+
+    let isDragging = false, prevX = 0;
+    canvas.addEventListener("pointerdown", e => { isDragging = true; prevX = e.clientX; });
+    window.addEventListener("pointerup", () => { isDragging = false; });
+    window.addEventListener("pointermove", e => {
+      if (!isDragging) return;
+      avatar.rotation.y += (e.clientX - prevX) * 0.015;
+      prevX = e.clientX;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!isDragging) avatar.rotation.y += 0.005;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
